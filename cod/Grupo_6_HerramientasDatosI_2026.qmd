@@ -441,6 +441,25 @@ El AED identifica tres precauciones para interpretar los rankings: la muestra es
 #| warning: false
 
 source("Funcion_topsis.R")
+df.imputada <- df.imputada |>
+  mutate(
+    Pais = countrycode(
+      Pais,
+      origin = "country.name",
+      destination = "cldr.name.es",
+      warn = FALSE
+    ),
+    # Correcciones puntuales por si algún territorio queda distinto a tu texto:
+    Pais = recode(
+      Pais,
+      "RAE de Macao (China)" = "Macao",
+      "Países Bajos" = "Países Bajos",
+      "Bermudas" = "Bermudas"
+    )
+  )
+
+
+
 
 direcciones <- c(
   PM.25 = "-",
@@ -539,6 +558,8 @@ En conclusión, los resultados respaldan la utilidad del proyecto. Se evidencia 
 
 # Bibliografía
 
+Beretta, L., & Santaniello, A. (2016). Nearest neighbor imputation algorithms: A critical evaluation. BMC Medical Informatics and Decision Making, 16(Suppl 3), Article 74. https://doi.org/10.1186/s12911-016-0318-z
+
 IQAir. (2025). 2024 World Air Quality Report. IQAir.
 https://www.iqair.com/newsroom/waqr-2024-pr
 
@@ -553,6 +574,8 @@ https://chatgpt.com
 Our World in Data. (2026). Homicide rate per 100,000 population \[Conjunto de datos\]. Datos de United Nations Office on Drugs and Crime (UNODC), con procesamiento de Our World in Data.
 https://ourworldindata.org/grapher/homicide-rate-unodc.csv
 
+R Core Team. (2026). R: A language and environment for statistical computing (Versión 4.6.1) [Software]. R Foundation for Statistical Computing. https://www.R-project.org/
+
 United Nations Development Programme (UNDP). (2025). Human Development Report 2025 \[Conjunto de datos\], con procesamiento menor por Our World in Data.
 https://hdr.undp.org/data-center
 
@@ -564,6 +587,9 @@ https://data.worldbank.org
 
 World Bank. (s. f.). Life expectancy at birth, total (years) \[Conjunto de datos\]. World Development Indicators. Indicador SP.DYN.LE00.IN.
 https://data.worldbank.org
+
+Yazdi, M. (2013). topsis: TOPSIS method for multiple-criteria decision making (MCDM) (Versión 1.0) [Paquete de R]. Comprehensive R Archive Network (CRAN). 
+https://CRAN.R-project.org/package=topsis
 \newpage
 
 # Anexos
@@ -711,8 +737,8 @@ tabla.comparativa <- tabla.comparativa |>
 
 
 paises <- c(
-  "Luxembourg", "Iceland", "Bermuda",
-  "Switzerland", "Pakistan", "Libya"
+  "Luxemburgo", "Islandia", "Bermudas",
+  "Suiza", "Pakistán", "Libia"
 )
 
 datos.grafico <- tabla.comparativa |>
