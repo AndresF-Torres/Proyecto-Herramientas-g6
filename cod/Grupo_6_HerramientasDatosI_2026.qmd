@@ -54,7 +54,7 @@ sus condiciones de vida mediante el método TOPSIS}
 
 Reporte final - Grupo 6
 
-Noviembre 2026
+Noviembre de 2026
 
 Sebastián Aguilar Pineda - C5C149\\
 Santiago Jara Vargas - C5G155\\
@@ -586,7 +586,7 @@ En los siguientes apartados se analizó cómo cambió este ordenamiento al modif
 ### 4.2.2 Escenario TOPSIS con diferentes ponderaciones
 
 Se evaluaron los escenarios de Bienestar, Economía y Costos frente al caso equilibrado para simular distintas preferencias.
-Los liderazgos cambiaron: Luxemburgo encabezó el equilibrio, Islandia bienestar, Bermudas economía y Pakistán costos, evidenciando compensaciones entre ingreso, bienestar y costos y la ausencia de un país óptimo integral.
+Los liderazgos cambiaron: Luxemburgo encabezó el equilibrio, Islandia en bienestar, Bermudas en economía y Pakistán en costos, evidenciando compensaciones entre ingreso, bienestar y costos y la ausencia de un país óptimo integral.
 
 La Figura 2 mostró saltos extremos: Bermudas pasó del puesto 101 (equilibrado) al 1.º (economía) y al 123.º (costos), Suiza bajó del 4.º (economía) al 120.º (costos) y Pakistán subió del 115.º al 1.º en costos.
 Concentrar los pesos en pocas variables eliminó la compensación de otros criterios e hizo dominar valores extremos o bajos costos (como Pakistán en costos o Bermudas en economía y carestía).
@@ -817,7 +817,7 @@ https://CRAN.R-project.org/package=topsis \newpage
 
 # Anexos
 
-## Anexo A: Análisis de Dispersión entre Ingresos y Costo de Vida
+## Anexo A: Análisis de dispersión entre ingresos y costo de vida
 
 **Figura A1**\
 *PIB per cápita e índice de costo de vida*
@@ -848,7 +848,7 @@ ggplot(datos.pib.costos,
 *Nota.* Relación entre el ingreso por habitante y el nivel de precios para el conjunto de países analizados.
 Elaboración del grupo con datos del Banco Mundial y Numbeo / IQAir.
 
-## Anexo B: Repositorio del Proyecto y Código Fuente
+## Anexo B: Repositorio del proyecto y código fuente
 
 El código fuente completo en lenguaje R, los scripts de integración de datos (`crea.df.completo.R`), el algoritmo de imputación por vecinos más cercanos (`Imputar.KNN.R`), y la función de cálculo del modelo (`Funcion_topsis.R`), se encuentran alojados en el repositorio público de GitHub para su auditoría y replicabilidad.
 
