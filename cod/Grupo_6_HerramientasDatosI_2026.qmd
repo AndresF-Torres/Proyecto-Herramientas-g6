@@ -49,7 +49,7 @@ Curso:
 
 Herramientas de ciencias de datos I
 
-Avance 3
+Reporte final
 
 Grupo 6
 
@@ -77,71 +77,69 @@ Las comparaciones internacionales suelen presentar clasificaciones generales bas
 
 El presente proyecto busca abordar este problema mediante el análisis de ocho indicadores: tasa de homicidios, contaminación del aire por partículas PM2.5, PIB per cápita, desempleo, esperanza de vida, años promedio de escolaridad, índice de costo de vida e índice de alquiler. Para ello, se integraron datos provenientes del Banco Mundial, Our World in Data, el Programa de las Naciones Unidas para el Desarrollo, IQAir y Numbeo, entre otras instituciones responsables de producir los indicadores originales.
 
-A partir de esta información, se realizaro un análisis exploratorio para identificar patrones, relaciones y posibles limitaciones de los datos. Posteriormente, se aplico una metodología de imputación para tratar los valores faltantes y el método multicriterio TOPSIS para generar clasificaciones bajo diferentes escenarios de ponderación. Esto permitio estudiar cómo cambian las posiciones de los países cuando se modifican las preferencias individuales y establecer las bases para una futura aplicación interactiva desarrollada con Shiny.
+A partir de esta información, se realizó un análisis exploratorio para identificar patrones, relaciones y posibles limitaciones de los datos. Posteriormente, se aplicó una metodología de imputación para tratar los valores faltantes y el método multicriterio TOPSIS para generar clasificaciones bajo diferentes escenarios de ponderación. Esto permitió estudiar cómo cambian las posiciones de los países cuando se modifican las preferencias individuales y establecer las bases para una futura aplicación interactiva desarrollada con Shiny.
 
 # 2. Objetivo general
 
-Evaluar y clasificar las condiciones de vida de los paises mediante el metodo Topsis de multicriterio, a partir de ocho indicadores tanto socioeconomicos, ambeintales y de bienestar, comparando el cambio del ranking ante distintos escenarios de ponderacion.
+Evaluar y clasificar las condiciones de vida de los países mediante el método TOPSIS multicriterio, a partir de ocho indicadores socioeconómicos, ambientales y de bienestar, comparando la variación del ranking ante distintos escenarios de ponderación.
 
 # 3. Metodología
 
 ## 3.1 Obtención y preparación de los datos
 
-Se utilizó la base de datos homogeneizada construida durante el segundo avance del proyecto, que integra ocho indicadores que provienen de distintas fuentes internacionales. Para garantizar un conjunto común de observaciones, se usó como referencia la lista de países y territorios de la base ambiental de IQAir correspondiente a 2024, excluyendo entidades adicionales presentes en las demás fuentes.
+Se utilizó la base de datos homogeneizada construida durante el segundo avance del proyecto, la cual integra ocho indicadores provenientes de distintas fuentes internacionales. Para garantizar un conjunto común de observaciones, se tomó como referencia la lista de países y territorios de la base ambiental de IQAir correspondiente a 2024, excluyendo entidades adicionales presentes en las demás fuentes.
 
-Las bases fueron integradas mediante identificadores geográficos comunes, conservando los valores faltantes como NA cuando no existía información disponible. Se priorizaron observaciones de 2024 y, en aquellos indicadores con cobertura insuficiente, se utilizaron datos anteriores según su disponibilidad. Estas diferencias temporales se consideran una limitación del análisis.
+Las bases fueron integradas mediante identificadores geográficos comunes, conservando los valores faltantes como NA cuando no existía información disponible. Se priorizaron las observaciones de 2024 y, en aquellos indicadores con cobertura insuficiente, se utilizaron datos históricos según su disponibilidad. Estas diferencias temporales se consideran una limitación del análisis.
 
 ## 3.2 Análisis exploratorio de datos
 
-Se realizó un análisis exploratorio de los ocho indicadores para examinar sus distribuciones, dispersión y posibles valores atípicos. Se utilizó estadísticas descriptivas y visualizaciones, como histogramas, diagramas de caja y gráficos de dispersión, que permitieron identificar diferencias entre países y relaciones relevantes entre variables.
+Se realizó un análisis exploratorio de los ocho indicadores para examinar sus distribuciones, dispersión y posibles valores atípicos. Se utilizaron estadísticas descriptivas y visualizaciones, como histogramas, diagramas de caja y gráficos de dispersión, que permitieron identificar diferencias entre países y relaciones relevantes entre variables.
 
-Adicionalmente, se analizaron correlaciones entre los indicadores para identificar asociaciones y posibles redundancias. Estos resultados facilitaron la interpretación de las características de las variables y su discusión en cómo podrían influir en la construcción de una clasificación multicriterio. Las asociaciones encontradas se interpretaron sin atribuirles relaciones causales.
+Adicionalmente, se analizaron correlaciones entre los indicadores para identificar asociaciones y posibles redundancias. Estos resultados facilitaron la interpretación de las características de las variables y su discusión sobre cómo podrían influir en la construcción de una clasificación multicriterio. Las asociaciones encontradas se interpretaron sin atribuirles relaciones causales.
 
 ## 3.3 Tratamiento de valores faltantes
 
-Se omitieron los países que hayan presentados 3 o más NA, esto pues ya que se considero que tienen muy poca información para ser imputados. Para el tratamiento de valores faltantes en los países no filtrados anteriormente, se implementó la técnica de imputación mediante K vecinos más cercanos (K-Nearest Neighbors Imputation, KNN), utilizando cinco vecinos (K = 5). Este método permite estimar los valores faltantes a partir de observaciones con características similares, en lugar de utilizar una media general para todos los países.
+Se omitieron los países que presentaron tres o más NA, debido a que se consideró que disponían de muy poca información para ser imputados de manera confiable. Para el tratamiento de los valores faltantes en los países que no fueron filtrados en la etapa previa, se implementó la técnica de imputación mediante los $K$ vecinos más cercanos (K-Nearest Neighbors Imputation, KNN), utilizando cinco vecinos ($K = 5$). Este método permitió estimar los datos ausentes a partir de observaciones con características similares, en lugar de recurrir a una imputación por media global.
 
-Para cada país e indicador faltante, se identificaron los cinco países estadísticamente más similares que disponían de un valor observado para dicho indicador. La similitud se determinaro utilizando los restantes indicadores disponibles en ambos países, previamente estandarizados mediante la función scale() de R, con el objetivo de evitar que las diferencias entre unidades de medida influyan desproporcionadamente en las comparaciones.
+Para cada país e indicador faltante, se identificaron los cinco países estadísticamente más similares que disponían de un valor observado en dicho indicador. La similitud se determinó a partir de los restantes indicadores disponibles en ambos países, los cuales fueron previamente estandarizados mediante la función scale() de R, con el objetivo de evitar que las diferencias en las escalas de medida influyeran desproporcionadamente en las distancias.
 
-Del mismo, se calculó una distancia euclidiana ajustada por la cantidad de indicadores compartidos y se seleccionaron los cinco países con menor distancia. El valor faltante fue sustituido por la media aritmética de los valores observados del indicador correspondiente en esos cinco vecinos.
+Asimismo, se calculó la distancia euclidiana ajustada por la cantidad de indicadores compartidos y se seleccionaron los cinco países con menor distancia. El valor faltante se sustituyó por la media aritmética de los valores observados del indicador en esos cinco vecinos.
 
-El procedimiento se implementó mediante una función propia en R, utilizando exclusivamente los valores originales como referencia para evitar que las imputaciones anteriores influyen en las posteriores. Cuando no existan cinco países comparables, el valor permanecerá como NA.
+El procedimiento se implementó mediante una función propia en R, la cual utilizó exclusivamente los valores originales como referencia para evitar que las imputaciones previas influyeran en las posteriores. En los casos donde no existieron cinco países comparables, el valor se mantuvo como NA.
 
-Finalmente, se comparó la cantidad de valores faltantes antes y después de la imputación para evaluar su efectividad. Se reconoce que los valores imputados son estimaciones y que su precisión depende de la similitud entre países y de la disponibilidad de información, lo cual representa una limitación para los resultados posteriores de TOPSIS.
+Finalmente, se comparó la cantidad de valores faltantes antes y después de la imputación para evaluar la efectividad del método. Se reconoce que los valores imputados constituyen estimaciones y que su precisión depende de la similitud global entre países, representando una limitación para el análisis multicriterio TOPSIS posterior.
 
 
 ## 3.4. Aplicación del método TOPSIS
 
-Para generar las clasificaciones se utilizó el método TOPSIS (Technique for Order Preference by Similarity to Ideal Solution), implementado mediante la función topsis() de R. Este método permite ordenar alternativas según su cercanía a una solución ideal positiva y su distancia respecto de una solución ideal negativa.
+Para generar las clasificaciones se utilizó el método TOPSIS (Technique for Order Preference by Similarity to Ideal Solution), implementado mediante el paquete topsis en R (con la función topsis()). Este método permitió ordenar las alternativas según su cercanía a una solución ideal positiva y su distancia respecto a una solución ideal negativa.
 
-Los países constituyen las alternativas, mientras que los ocho indicadores representaron los criterios de evaluación. Se estableció como deseable maximizar el PIB per cápita, la esperanza de vida y los años de escolaridad, y minimizar la tasa de homicidios, la contaminación PM2.5, el desempleo, el costo de vida y el alquiler.
+Los países constituyeron las alternativas, mientras que los ocho indicadores representaron los criterios de evaluación. Se estableció como deseable maximizar el PIB per cápita, la esperanza de vida y los años de escolaridad, y minimizar la tasa de homicidios, la contaminación por PM2.5, el desempleo, el índice de costo de vida y el índice de alquiler.
 
-TOPSIS normalizó los indicadores, incorpora los pesos asignados y calcula una puntuación de cercanía relativa para cada país. Las puntuaciones mayores representan alternativas comparativamente más favorables bajo los criterios y ponderaciones utilizados.
+El procedimiento normalizó los indicadores, incorporó los pesos asignados y calculó una puntuación de cercanía relativa para cada país. Las puntuaciones mayores representaron alternativas comparativamente más favorables bajo los criterios y ponderaciones utilizados en cada escenario.
 
 ## 3.5. Escenarios de ponderación y sensibilidad
 
-Para evaluar la influencia de las preferencias individuales, se aplicó TOPSIS utilizando diferentes escenarios de ponderación.
+Para evaluar la influencia de las preferencias individuales en las clasificaciones, se estructuraron y evaluaron cuatro escenarios de ponderación en TOPSIS: uno equilibrado ($12.5\%$ por indicador), uno económico ($50\%$ PIB per cápita, $50\%$ tasa de desempleo), uno de bienestar ($25\%$ PM2.5, tasa de homicidios, esperanza de vida y años de escolaridad) y uno de costos ($50\%$ índice de costo de vida, $50\%$ índice de alquiler).
 
-En primer escenario, se construyó un escenario equilibrado, en el que cada uno de los ocho indicadores tuvo un peso de 12,5%. Posteriormente, se definieron escenarios que otorgaron importancia unicamente a las condiciones económicas(PIB.per.capita = 0.5, Desempleo = 0.5), al bienestar general(PM.25 = 0.25, Tasa.homicidios = 0.25, Esperanza.de.vida = 0.25, Anios.escolaridad = 0.25) y a los costos asociados con vivir en cada país(Indice.costo.vida = 0.5, Indice.alquiler = 0.5).
+Se compararon las posiciones obtenidas en los distintos escenarios para identificar los países con mayor estabilidad o volatilidad en el ranking. Adicionalmente, se ejecutó un análisis de sensibilidad mediante la variación sistemática en las combinaciones de pesos, evaluando la robustez de las clasificaciones ante modificaciones en la importancia relativa de las variables.
 
-Se compararon las posiciones obtenidas en cada escenario para identificar países que mejoran o empeoran cuando se modifican las prioridades. Adicionalmente, se realizó un análisis de sensibilidad mediante diferentes combinaciones de pesos, con el fin de evaluar la estabilidad de las clasificaciones.
-
-Este procedimiento permitió analizar hasta qué punto las recomendaciones dependen de las preferencias del usuario y sirvió como fundamento para desarrollar posteriormente una aplicación interactiva en la que cada persona pueda establecer la importancia que desea asignar a los indicadores.
+Este procedimiento permitió determinar la magnitud del impacto de las preferencias sobre el ordenamiento final y sentó las bases para el desarrollo de la aplicación interactiva en Shiny, mediante la cual el usuario puede personalizar las ponderaciones de los indicadores.
 
 
 ## 3.6. Herramientas de asistencia y reproducibilidad
 
-Para el análisis de datos y la creación de gráficos y tablas se utilizó el lenguaje de programación R (versión 4.6.1) junto con Quarto. 
+Para el análisis de datos y la generación de gráficos y tablas se utilizó el lenguaje de programación R (versión 4.6.1) junto con Quarto. 
 
-Con el fin de corregir errores en el código y aplicar de forma correcta el formato visual que exigen las normas de la American Psychological Association (APA 7) en los paquetes `ggplot2` y `kableExtra`, se utilizó la herramienta ChatGPT (OpenAI, 2026) como asistente técnico de programación. 
+Con el fin de depurar errores en el código y aplicar adecuadamente el formato visual exigido por las normas de la American Psychological Association (APA 7) en los paquetes `ggplot2` y `kableExtra`, se empleó ChatGPT (OpenAI, 2026) como asistente técnico de programación.
 
-Las consultas realizadas a la inteligencia artificial se limitaron únicamente al diseño visual y la edición del código de R.
+Las consultas realizadas a esta herramienta se limitaron al soporte en el diseño visual y la depuración del código en R.
 
 # 4. Resultados
 
 ## 4.1 Análisis exploratorio de datos
 
-El AED se realizó sobre los valores observados de los ocho indicadores, antes de imputar. Se examinaron la cobertura, las diferencias entre media y mediana, los valores extremos y las asociaciones entre indicadores. El propósito fue identificar limitaciones y compensaciones relevantes para la posterior clasificación de países y territorios mediante TOPSIS.
+El análisis exploratorio de datos (AED) se realizó sobre los valores observados de los ocho indicadores antes de la imputación. Se examinaron la cobertura, las diferencias entre la media y la mediana, los valores extremos y las asociaciones entre indicadores. El propósito consistió en identificar limitaciones y compensaciones relevantes para la posterior clasificación de países y territorios mediante TOPSIS.
 
 ```{r}
 #| include: false
@@ -255,10 +253,9 @@ if (nrow(atipicos.pib) > 0) {
 
 ### 4.1.1 Cobertura y alcance de la muestra
 
-La base integrada contiene `r n.original` países y territorios. El código del proyecto excluye los que presentan tres o más valores faltantes; con este criterio se retienen `r n.aed` y se excluyen `r n.excluidos`. Por tanto, los resultados siguientes describen el conjunto retenido, no la totalidad de la lista inicial.
+La base de datos integrada agrupó un total de `r n.original` países y territorios. Siguiendo el criterio metodológico establecido, se excluyeron aquellos que presentaron tres o más valores faltantes, reteniendo una muestra final de `r n.aed` observaciones y excluyendo `r n.excluidos`. Por tanto, los resultados expuestos a continuación describen únicamente el conjunto retenido y no la totalidad del catálogo inicial.
 
-Entre las observaciones retenidas, `r n.completos` tienen los ocho indicadores completos y `r n.incompletos` presentan al menos un faltante. En conjunto quedan `r sum(resumen.aed$Faltantes)` celdas sin información. La Tabla 1 permite localizar esos faltantes. La cobertura elevada expresa disponibilidad, no precisión: no garantiza actualidad, comparabilidad temporal ni ausencia de errores. Además, está condicionada por la exclusión previa de los países con menor información.
-
+Entre las observaciones retenidas, `r n.completos` países contaron con los ocho indicadores completos y `r n.incompletos` presentaron al menos un dato faltante, acumulando un total de `r sum(resumen.aed$Faltantes)` celdas sin información. La Tabla 1 detalla la distribución de estos faltantes. Cabe destacar que la elevada cobertura observada expresó disponibilidad de datos, pero no garantizó precisión, actualidad, comparabilidad temporal perfecta ni ausencia de errores en las fuentes primarias. Asimismo, esta cobertura estuvo condicionada por la exclusión previa de las entidades con menor información disponible.
 
 
 ```{r}
@@ -287,18 +284,20 @@ resumen.aed |>
   kable_styling(
     latex_options = "hold_position",
     full_width = FALSE, font_size = 12
+  )|>
+  footnote(
+    general = "Elaboración del grupo a partir de la base de datos integrada original.",
+    general_title = "Nota. ",
+    footnote_as_chunk = TRUE,
+    escape = FALSE
   )
 ```
 
-
-
-*Nota.* Elaboración del grupo a partir de la base de datos integrada original.
-
 ### 4.1.2 Distribuciones y efecto de los valores extremos
 
-**Unidades:** PM2.5 en microgramos por metro cúbico; homicidios por cada 100.000 habitantes; PIB per cápita en US\$ corrientes; desempleo en porcentaje de la fuerza laboral; esperanza de vida y escolaridad en años; costo de vida y alquiler en puntos de índice. Las medias se calculan entre las entidades disponibles, sin ponderar por población.
+**Unidades:** PM2.5 en microgramos por metro cúbico ($\mu\text{g/m}^3$); homicidios por cada 100.000 habitantes; PIB per cápita en US$ corrientes; desempleo en porcentaje de la fuerza laboral; esperanza de vida y escolaridad en años; costo de vida y alquiler en puntos de índice. Las medias se calcularon entre las entidades disponibles, sin ponderar por población.
 
-El PIB per cápita tiene una media de 26.714,82 y una mediana de 13.988,04: el promedio equivale a `r formatC(pib.aed$Media / pib.aed$Mediana, format = "f", digits = 2, decimal.mark = ",")` veces la mediana. En la Figura 1 se observa la concentración de observaciones y la prolongación hacia valores elevados. Esta separación explica por qué la media, por sí sola, no describe la situación de la mayoría de los países; se acompaña de la mediana para interpretar el valor central sin confundirlo con el ingreso de una persona.
+El PIB per cápita registró una media de 26.714,82 y una mediana de 13.988,04: el promedio equivalió a `r formatC(pib.aed$Media / pib.aed$Mediana, format = "f", digits = 2, decimal.mark = ",")` veces la mediana. En la Figura 1 se observó la concentración de observaciones y la prolongación hacia valores elevados. Esta separación explicó por qué la media, por sí sola, no describió la situación de la mayoría de los países; se acompañó de la mediana para interpretar el valor central sin confundirlo con el ingreso individual.
 
 **Figura 1**  
 *Distribución del PIB per cápita observado, con media y mediana*
@@ -337,9 +336,11 @@ ggplot(df.final, aes(x = PIB.per.capita)) +
 *Nota.* Elaboración del grupo con datos del Banco Mundial.
 
 
-Para identificar posibles valores atípicos se utilizan las cercas de Tukey. Se consideran potencialmente atípicos los valores inferiores al primer cuartil menos 1,5 veces el rango intercuartílico o superiores al tercer cuartil más 1,5 veces dicho rango. El rango intercuartílico corresponde a la diferencia entre el tercer y el primer cuartil; por tanto, no basta con estar fuera del intervalo entre los cuartiles para considerar una observación atípica. En el PIB per cápita, el límite superior es de 90.302,85 dólares estadounidenses. Seis países o territorios superan este valor, entre ellos Bermudas, Luxemburgo e Irlanda. Al omitir temporalmente estas seis observaciones, la media disminuye un 17,3%, lo que evidencia su influencia sobre el promedio. Este cálculo se realiza únicamente como diagnóstico: los valores señalados no se eliminan de la base ni se modifican los rankings, y tampoco se consideran errores únicamente por su magnitud.
+Para identificar posibles valores atípicos se utilizaron las cercas de Tukey. Se consideraron potencialmente atípicos los valores inferiores al primer cuartil menos 1,5 veces el rango intercuartílico o superiores al tercer cuartil más 1,5 veces dicho rango. El rango intercuartílico correspondió a la diferencia entre el tercer y el primer cuartil; por tanto, no bastó con estar fuera del intervalo entre los cuartiles para considerar una observación atípica. En el PIB per cápita, el límite superior fue de 90.302,85 dólares estadounidenses (US$). Seis países o territorios superaron este límite, entre ellos Bermudas, Luxemburgo e Irlanda. Al omitir temporalmente estas seis observaciones, la media disminuyó un 17,3%, lo que evidenció su influencia sobre el promedio. Este cálculo se realizó únicamente como diagnóstico: los valores señalados no se eliminaron de la base ni se modificaron los rankings, y tampoco se consideraron errores únicamente por su magnitud.
 
-En homicidios, la media es `r formatC(homicidios.aed$Media, format = "f", digits = 2, decimal.mark = ",")` y la mediana `r formatC(homicidios.aed$Mediana, format = "f", digits = 2, decimal.mark = ",")` por cada 100.000 habitantes. Su máximo observado llega a `r formatC(homicidios.aed$Maximo, format = "f", digits = 2, decimal.mark = ",")`. La diferencia entre las medidas de centro aconseja no representar la seguridad de todos los países mediante un único promedio. En TOPSIS, los extremos intervienen en los perfiles ideal y antiideal; por ello, se mantienen como información relevante, pero no se presupone que normalizar elimine su influencia.
+En homicidios, la media fue de `r formatC(homicidios.aed$Media, format = "f", digits = 2, decimal.mark = ",")` y la mediana fue de `r formatC(homicidios.aed$Mediana, format = "f", digits = 2, decimal.mark = ",")` por cada 100.000 habitantes. Su máximo observado alcanzó `r formatC(homicidios.aed$Maximo, format = "f", digits = 2, decimal.mark = ",")`. La diferencia entre las medidas de centro aconsejó no representar la seguridad de todos los países mediante un único promedio. En TOPSIS, los extremos intervinieron en los perfiles ideal y antiideal; por ello, se mantuvieron como información relevante, pero no se presupuso que la normalización eliminara su influencia.
+
+
 
 ### 4.1.3 Asociaciones y compensaciones entre indicadores
 
@@ -393,7 +394,7 @@ rho.costos.alquiler <- correlaciones.aed$Corr[
 ]
 ```
 
-La Tabla 2 presenta tres relaciones vinculadas con el objetivo del proyecto. Spearman compara el orden de los valores; cada coeficiente se calcula únicamente con los países que poseen ambos indicadores. Por eso se informa el número de pares disponibles y no se supone que todas las correlaciones provengan de la misma muestra.
+La Tabla 2 presentó tres relaciones vinculadas con el objetivo del proyecto. El coeficiente de Spearman comparó el orden de los valores; cada coeficiente se calculó únicamente con los países que poseían ambos indicadores. Por ello, se informó el número de pares disponibles y no se asumió que todas las correlaciones provinieran de la misma muestra.
 
 
 ```{r}
@@ -415,22 +416,25 @@ correlaciones.aed |>
   ) |>
   kable_styling(
     latex_options = "hold_position", full_width = FALSE, font_size = 12
+  )|>
+  footnote(
+    general = "Elaboración del grupo a partir de la base de datos integrada original.",
+    general_title = "Nota. ",
+    footnote_as_chunk = TRUE,
+    escape = FALSE
   )
 ```
 
-*Nota.* Elaboración del grupo a partir de la base de datos integrada original.
 
+El PIB per cápita y la esperanza de vida registraron una correlación de `r formatC(rho.pib.vida, format = "f", digits = 3, decimal.mark = ",")`. En la base analizada, esta asociación positiva indicó que los países con mayor PIB tendieron a ocupar posiciones más altas en esperanza de vida. Esto no demostró que el PIB causara por sí solo una mayor longevidad. Para el índice, resultó relevante porque dos dimensiones distintas pudieron aportar información parcialmente relacionada, por lo que sus ponderaciones debieron interpretarse conjuntamente.
 
-El PIB per cápita y la esperanza de vida presentan una correlación de `r formatC(rho.pib.vida, format = "f", digits = 3, decimal.mark = ",")`. En la base enviada, esta asociación positiva indica que los países con mayor PIB tienden a ocupar posiciones más altas en esperanza de vida. No demuestra que el PIB cause por sí solo una mayor longevidad. Para el índice, importa porque dos dimensiones distintas pueden aportar información parcialmente relacionada; sus ponderaciones deben interpretarse conjuntamente.
+La asociación entre el PIB per cápita y el costo de vida fue de `r formatC(rho.pib.costos, format = "f", digits = 3, decimal.mark = ",")` y se visualizó en la Figura A1 (Anexo A). En los resultados obtenidos, los países con mayor PIB tendieron a presentar mayores índices de costo de vida. Esto evidenció una compensación relevante: priorizar un mayor PIB y priorizar menores costos pudo favorecer alternativas diferentes. Tampoco equivalió a medir asequibilidad, ya que no se dispuso del salario ni del presupuesto particular de cada usuario.
 
-La asociación entre PIB y costo de vida es de `r formatC(rho.pib.costos, format = "f", digits = 3, decimal.mark = ",")` y se visualiza en la Figura A1 (ver Anexo A). En los resultados del grupo, los países con mayor PIB tienden a presentar mayores índices de costo de vida. Esto muestra una compensación relevante: priorizar un mayor PIB y priorizar menores costos puede favorecer alternativas diferentes. No equivale a medir asequibilidad, porque no se dispone del salario ni del presupuesto particular de cada usuario.
-
-
-Finalmente, costo de vida y alquiler presentan una correlación de `r formatC(rho.costos.alquiler, format = "f", digits = 3, decimal.mark = ",")`. En la base analizada, sus patrones son similares, aunque no son conceptos idénticos. Con pesos iguales, ambos criterios reciben conjuntamente el 25% del peso nominal del modelo. Esta asociación no obliga a eliminar uno, pero sí a reconocer que la dimensión de costos está representada por dos criterios relacionados.
+Finalmente, el costo de vida y el alquiler presentaron una correlación de `r formatC(rho.costos.alquiler, format = "f", digits = 3, decimal.mark = ",")`. En la base analizada, sus patrones fueron similares, aunque no constituyeron conceptos idénticos. Con pesos iguales, ambos criterios recibieron conjuntamente el 25% del peso nominal del modelo. Esta asociación no obligó a eliminar ninguno de los dos, pero sí a reconocer que la dimensión de costos estuvo representada por dos indicadores relacionados.
 
 ### 4.1.4 Implicaciones para la metodología
 
-El AED identifica tres precauciones para interpretar los rankings: la muestra está condicionada por la disponibilidad de información, los extremos influyen en las medidas de centro y varios criterios se encuentran relacionados. La estandarización utilizada en KNN permite comparar unidades distintas, pero las imputaciones siguen siendo estimaciones. Asimismo, los datos corresponden a distintos años según el indicador; las asociaciones no representan una fotografía estricta de 2024. Estos límites justifican interpretar TOPSIS como una comparación relativa bajo criterios y preferencias explícitos, no como una recomendación universal.
+El AED identificó tres precauciones para interpretar los rankings: la muestra estuvo condicionada por la disponibilidad de información, los valores extremos influyeron en las medidas de centro y varios criterios se encontraron relacionados. La estandarización empleada en KNN permitió comparar unidades distintas, aunque las imputaciones siguieron siendo estimaciones. Asimismo, los datos correspondieron a distintos años según el indicador, por lo que las asociaciones no representaron una fotografía estricta de 2024. Estos límites justificaron interpretar TOPSIS como una comparación relativa bajo criterios y preferencias explícitos, y no como una recomendación universal.
 
 ## 4.2 Resultados de la Metodología
 
@@ -496,9 +500,9 @@ ranking.equilibrado <- calcular.ranking.topsis(
 
 ```
 
-Los diez países con mejor desempeño relativo bajo este enfoque de pesos idénticos se detallan a continuación en la Tabla 3.
+Como punto de referencia, se aplicó el método TOPSIS asignando un peso del $12,5\%$ a cada uno de los ocho indicadores. Este escenario permitió evaluar los países sin establecer prioridades preconcebidas entre los criterios y constituyó la línea base para comparar posteriormente las variaciones producidas por las distintas preferencias individuales.
 
-
+Los diez países con mejor desempeño relativo bajo este enfoque de pesos idénticos se detallan en la Tabla 3.
 
 ```{r}
 #| label: tbl-topsis-equilibrado
@@ -523,35 +527,176 @@ ranking.equilibrado |>
     full_width = FALSE,
     font_size = 10
   ) |>
-  row_spec(1, bold = TRUE)
+  row_spec(1, bold = TRUE)|>
+  footnote(
+    general = "Elaboración del grupo a partir de la base integrada y los resultados TOPSIS.",
+    general_title = "Nota. ",
+    footnote_as_chunk = TRUE,
+    escape = FALSE
+  )
 ```
 
-*Nota.* Elaboración del grupo a partir de la base integrada y los resultados TOPSIS.
 
 
-Como punto de referencia, se aplicó el método TOPSIS asignando un peso de 12,5% a cada uno de los ocho indicadores. Este escenario permite comparar los países sin establecer prioridades entre los criterios y constituye la base para evaluar posteriormente los cambios producidos por diferentes preferencias individuales.
+Los resultados mostraron que Luxemburgo ocupó la primera posición con una puntuación TOPSIS de $0,7878$, seguido por Noruega ($0,7829$) e Irlanda ($0,7695$). Asimismo, destacaron Macao, Dinamarca, Islandia, Países Bajos, Alemania, Bélgica y Austria, completando las diez primeras posiciones.
 
-Los resultados muestran que Luxemburgo ocupa la primera posición, con una puntuación TOPSIS de 0,7878, seguido de Noruega (0,7829) e Irlanda (0,7695). Asimismo, destacan Macao, Dinamarca, Islandia, Países Bajos, Alemania, Bélgica y Austria, que completan las diez primeras posiciones.
+Se observó un claro predominio de países europeos entre las alternativas mejor clasificadas. No obstante, las puntuaciones de algunos países resultaron muy cercanas entre sí; por ejemplo, la diferencia entre Luxemburgo y Noruega fue de aproximadamente $0,0048$, mientras que Islandia y Países Bajos presentaron puntuaciones prácticamente idénticas. Esto evidenció que variaciones menores en la puntuación pueden traducirse en cambios dentro del ranking.
 
-Se observa un predominio de países europeos entre las alternativas mejor clasificadas. No obstante, las puntuaciones de algunos países son muy similares. Por ejemplo, la diferencia entre Luxemburgo y Noruega es de aproximadamente 0,0048, mientras que Islandia y Países Bajos presentan puntuaciones prácticamente iguales. Esto evidencia que pequeñas diferencias en la puntuación pueden traducirse en cambios de posición.
+Es importante señalar que esta clasificación reflejó el desempeño relativo de los países según los ocho indicadores seleccionados y sus ponderaciones, por lo que no representó una valoración absoluta de sus condiciones de vida. En los siguientes apartados se analizó cómo cambió este ordenamiento al modificar la importancia asignada a cada dimensión.
 
-Es importante señalar que esta clasificación refleja el desempeño relativo de los países según los ocho indicadores seleccionados y sus ponderaciones, por lo que no representa una valoración absoluta de sus condiciones de vida. En los siguientes escenarios se analizaro cómo cambia este orden al modificar la importancia asignada a cada indicador.
+### 4.2.2 Escenario TOPSIS con diferentes ponderaciones
 
-### 4.2.2 Escenario TOPSIS diferentes ponderaciones
+Se evaluaron los escenarios de Bienestar, Economía y Costos frente al caso equilibrado para simular distintas preferencias. Los liderazgos cambiaron: Luxemburgo encabezó el equilibrio, Islandia bienestar, Bermudas economía y Pakistán costos, evidenciando compensaciones entre ingreso, bienestar y costos y la ausencia de un país óptimo integral.
 
-Por otro lado, se optó por analizar los resultados al considerar una mayor ponderación para ciertas variables. Esto se da con el objetivo de simular como las personas suelen priorizar ciertos aspectos al tomar decisiones. Se realizó esta evaluación con los aspectos de: bienestar, economía y costos, y cada resultado fue comparado con los demás y con la evaluación equilibrada.
+La Figura 2  mostró saltos extremos: Bermudas pasó del puesto 101 (equilibrado) al 1.º (economía) y al 123.º (costos), Suiza bajó del 4.º (economía) al 120.º (costos) y Pakistán subió del 115.º al 1.º en costos. Concentrar los pesos en pocas variables eliminó la compensación de otros criterios e hizo dominar valores extremos o bajos costos (como Pakistán en costos o Bermudas en economía y carestía). En conclusión, el ranking dependió de las prioridades del usuario y validó la personalización del modelo.
 
-Los resultados muestran amplias diferencias entre las clasificaciones. Luxemburgo ocupa la primera posición en el escenario equilibrado, mientras que Islandia encabeza el escenario de bienestar, Bermudas el económico y Pakistán el de costos. Es decir, diferentes preferencias producen distintos resultados, por lo cual evaluar el caso equilibrado puede no reflejar la realidad lo que realmente busca una persona en un país.
+```{r}
+# Direcciones de los indicadores
 
-Además, algunos países presentan cambios significativos entre las evaluaciones, como se puede apreciar en la Figura B1 (ver Anexo B):: Bermudas pasa de la posición 101 en el escenario equilibrado a la primera en economía, pero baja hasta la 123 en costos, resultando en una variación máxima de 122 posiciones. Similarmente, Suiza ocupa la cuarta posición en economía y la séptima en bienestar, pero desciende hasta la 120 cuando se le da más importancia a los costos. También, Pakistán pasa de la posición 115 en el escenario equilibrado a la primera en costos.
+direcciones <- c(
+  PM.25 = "-",
+  Tasa.homicidios = "-",
+  PIB.per.capita = "+",
+  Desempleo = "-",
+  Esperanza.de.vida = "+",
+  Anios.escolaridad = "+",
+  Indice.costo.vida = "-",
+  Indice.alquiler = "-"
+)
 
-Esto quiere decir que no existe un país "perfecto" que maximice la satisfacción a cada componente. Es más, los países que maximizan cada variable proceden de distintas regiones del mundo, por lo cual se podría teorizar sobre una posible influencia de la región geográfica de un país con su desempeño en cierto aspecto evaluado. Se puede decir que existen compensaciones entre las condiciones económicas, el bienestar y los costos asociados con vivir en cada país, pues países que sobresalen en ciertas áreas dan pobres resultados en otras.
+# Bienestar
 
-En conclusión, los resultados respaldan la utilidad del proyecto. Se evidencia que, en lugar de recomendar un mismo país a todos los usuarios, la metodología permite adaptar el orden de las alternativas a los criterios que cada persona considere más importantes.
+peso.bienestar <- c(
+  PM.25 = 0.25,
+  Tasa.homicidios = 0.25,
+  Esperanza.de.vida = 0.25,
+  Anios.escolaridad = 0.25
+)
+
+# Economía
+
+peso.economia <- c(
+  PIB.per.capita = 0.5,
+  Desempleo = 0.5
+)
+
+#Costos
+
+peso.costos <- c(
+  Indice.costo.vida = 0.5,
+  Indice.alquiler = 0.5
+)
+
+# Calcular rankings
+
+caso.prioriza.bienestar <- calcular.ranking.topsis(
+  df.imputada,
+  peso.bienestar,
+  direcciones
+)
+
+caso.prioriza.economia <- calcular.ranking.topsis(
+  df.imputada,
+  peso.economia,
+  direcciones
+)
+
+caso.prioriza.costos <- calcular.ranking.topsis(
+  df.imputada,
+  peso.costos,
+  direcciones
+)
+
+# Mostrar los 10 primeros países de cada escenario
+
+```
+
+
+```{r}
+tabla.comparativa <- ranking.equilibrado |>
+  select(Pais, Equilibrado = Ranking) |>
+  left_join(
+    caso.prioriza.bienestar |>
+      select(Pais, Bienestar = Ranking),
+    by = "Pais"
+  ) |>
+  left_join(
+    caso.prioriza.economia |>
+      select(Pais, Economia = Ranking),
+    by = "Pais"
+  ) |>
+  left_join(
+    caso.prioriza.costos |>
+      select(Pais, Costos = Ranking),
+    by = "Pais"
+  )
 
 
 
+tabla.comparativa <- tabla.comparativa |>
+  mutate(
+    Variacion = pmax(
+      Equilibrado, Bienestar, Economia, Costos
+    ) -
+    pmin(
+      Equilibrado, Bienestar, Economia, Costos
+    )
+  )
 
+
+```
+
+
+**Figura 2**  
+*Cambios de la posición de seis países mediante TOPSIS según las preferencias*
+```{r}
+#| echo: false
+#| fig-width: 6.4
+#| fig-height: 3.1
+#| out-width: 100%
+#| fig-pos: H
+
+
+paises <- c(
+  "Luxemburgo", "Islandia", "Bermudas",
+  "Suiza", "Pakistán", "Libia"
+)
+
+datos.grafico <- tabla.comparativa |>
+  filter(Pais %in% paises) |>
+  select(Pais, Equilibrado, Bienestar, Economia, Costos) |>
+  pivot_longer(
+    cols = -Pais,
+    names_to = "Escenario",
+    values_to = "Posicion"
+  ) |>
+  mutate(
+    Escenario = factor(
+      Escenario,
+      levels = c("Equilibrado", "Bienestar",
+                 "Economia", "Costos")
+    )
+  )
+
+ggplot(datos.grafico,
+       aes(x = Escenario, y = Posicion,
+           color = Pais, group = Pais)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_y_reverse() +
+  labs(
+    x = "Escenario",
+    y = "Posición en el ranking",
+    color = NULL # APA 7 elimina el título de la leyenda si es evidente
+  ) +
+  theme_classic() + # Fondo blanco y ejes limpios estilo APA
+  theme(
+    legend.position = "right",
+    text = element_text(family = "sans", size = 10)
+  )
+```
+
+*Nota.* Elaboración del grupo a partir de la base integrada y los resultados TOPSIS bajo escenarios de sensibilidad.
 
 
 \newpage
@@ -626,194 +771,7 @@ ggplot(datos.pib.costos,
 
 
 
-
-
-## Anexo B: Análisis de Posiciones bajo Diferentes Ponderaciones
-
-```{r}
-# Direcciones de los indicadores
-
-direcciones <- c(
-  PM.25 = "-",
-  Tasa.homicidios = "-",
-  PIB.per.capita = "+",
-  Desempleo = "-",
-  Esperanza.de.vida = "+",
-  Anios.escolaridad = "+",
-  Indice.costo.vida = "-",
-  Indice.alquiler = "-"
-)
-
-# Bienestar
-
-peso.bienestar <- c(
-  PM.25 = 0.25,
-  Tasa.homicidios = 0.25,
-  Esperanza.de.vida = 0.25,
-  Anios.escolaridad = 0.25
-)
-
-# Economía
-
-peso.economia <- c(
-  PIB.per.capita = 0.5,
-  Desempleo = 0.5
-)
-
-#Costos
-
-peso.costos <- c(
-  Indice.costo.vida = 0.5,
-  Indice.alquiler = 0.5
-)
-
-# Calcular rankings
-
-caso.prioriza.bienestar <- calcular.ranking.topsis(
-  df.imputada,
-  peso.bienestar,
-  direcciones
-)
-
-caso.prioriza.economia <- calcular.ranking.topsis(
-  df.imputada,
-  peso.economia,
-  direcciones
-)
-
-caso.prioriza.costos <- calcular.ranking.topsis(
-  df.imputada,
-  peso.costos,
-  direcciones
-)
-
-# Mostrar los 10 primeros países de cada escenario
-
-```
-
-```{r}
-tabla.comparativa <- ranking.equilibrado |>
-  select(Pais, Equilibrado = Ranking) |>
-  left_join(
-    caso.prioriza.bienestar |>
-      select(Pais, Bienestar = Ranking),
-    by = "Pais"
-  ) |>
-  left_join(
-    caso.prioriza.economia |>
-      select(Pais, Economia = Ranking),
-    by = "Pais"
-  ) |>
-  left_join(
-    caso.prioriza.costos |>
-      select(Pais, Costos = Ranking),
-    by = "Pais"
-  )
-
-
-
-tabla.comparativa <- tabla.comparativa |>
-  mutate(
-    Variacion = pmax(
-      Equilibrado, Bienestar, Economia, Costos
-    ) -
-    pmin(
-      Equilibrado, Bienestar, Economia, Costos
-    )
-  )
-
-
-```
-
-
-**Figura B1**  
-*Cambios de la posición de seis países mediante TOPSIS según las preferencias*
-```{r}
-#| echo: false
-#| fig-width: 6.4
-#| fig-height: 3.1
-#| out-width: 100%
-#| fig-pos: H
-
-
-paises <- c(
-  "Luxemburgo", "Islandia", "Bermudas",
-  "Suiza", "Pakistán", "Libia"
-)
-
-datos.grafico <- tabla.comparativa |>
-  filter(Pais %in% paises) |>
-  select(Pais, Equilibrado, Bienestar, Economia, Costos) |>
-  pivot_longer(
-    cols = -Pais,
-    names_to = "Escenario",
-    values_to = "Posicion"
-  ) |>
-  mutate(
-    Escenario = factor(
-      Escenario,
-      levels = c("Equilibrado", "Bienestar",
-                 "Economia", "Costos")
-    )
-  )
-
-ggplot(datos.grafico,
-       aes(x = Escenario, y = Posicion,
-           color = Pais, group = Pais)) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2.5) +
-  scale_y_reverse() +
-  labs(
-    x = "Escenario",
-    y = "Posición en el ranking",
-    color = NULL # APA 7 elimina el título de la leyenda si es evidente
-  ) +
-  theme_classic() + # Fondo blanco y ejes limpios estilo APA
-  theme(
-    legend.position = "right",
-    text = element_text(family = "sans", size = 10)
-  )
-```
-
-*Nota.* Elaboración del grupo a partir de la base integrada y los resultados TOPSIS bajo escenarios de sensibilidad.
-
-
-
-```{r}
-#| label: tbl-escenarios-anexo
-#| tbl-cap: "Posiciones de los diez primeros países bajo diferentes escenarios"
-#| echo: false
-
-tabla.comparativa |>
-  arrange(Equilibrado) |>
-  
-  slice_head(n = 10) |>
-  select(
-    Pais, Equilibrado, Bienestar,
-    Economia, Costos, Variacion
-  ) |>
-  kable(
-    format = "latex",
-    booktabs = TRUE,
-    col.names = c(
-      "País", "Equilibrado", "Bienestar",
-      "Economía", "Costos", "Variación"
-    ),
-    align = c("l", "c", "c", "c", "c", "c")
-  ) |>
-  kable_styling(
-    latex_options = c("striped", "hold_position"),
-    full_width = FALSE,
-    font_size = 9
-  )
-```
-
-
-*Nota.* Rangos obtenidos mediante la aplicación del modelo TOPSIS, donde la columna Variación indica el cambio neto absoluto entre los escenarios extremos. Elaboración del grupo a partir de la base integrada y los resultados TOPSIS bajo escenarios de sensibilidad.
-
-
-\newpage
-## Anexo C: Repositorio del Proyecto y Código Fuente
+## Anexo B: Repositorio del Proyecto y Código Fuente
 
 El código fuente completo en lenguaje R, los scripts de integración de datos (`crea.df.completo.R`), el algoritmo de imputación por vecinos más cercanos (`Imputar.KNN.R`), y la función de cálculo del modelo (`Funcion_topsis.R`), se encuentran alojados en el repositorio público de GitHub para su auditoría y replicabilidad.
 
