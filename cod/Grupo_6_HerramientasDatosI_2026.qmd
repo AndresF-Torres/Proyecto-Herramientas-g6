@@ -348,7 +348,8 @@ ggplot(df.final, aes(x = PIB.per.capita)) +
     linetype = NULL
   ) +
   theme_classic(base_size = 12) + 
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom",
+        plot.margin = margin(t = 5, r = 20, b = 5, l = 5))
 ```
 
 *Nota.* Elaboración del grupo con datos del Banco Mundial.
@@ -557,7 +558,9 @@ ranking.equilibrado |>
     format = "latex",
     booktabs = TRUE,
     align = c("c", "l", "c"),
-    escape = TRUE
+    escape = TRUE,
+    digits = 4,
+    format.args = list(decimal.mark = ",")
   ) |>
   kable_styling(
     latex_options = c("striped", "hold_position"),
