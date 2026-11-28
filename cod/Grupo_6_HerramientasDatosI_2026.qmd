@@ -52,13 +52,9 @@ Herramientas de ciencias de datos I
 \textbf{Clasificación multicriterio de países según
 sus condiciones de vida mediante el método TOPSIS}
 
-Reporte final
-
-Grupo 6
+Reporte final - Grupo 6
 
 Noviembre 2026
-
-Estudiantes:
 
 Sebastián Aguilar Pineda - C5C149\\
 Santiago Jara Vargas - C5G155\\
@@ -68,8 +64,7 @@ Andrés Francisco Torres Moraga - C5k247
 
 \end{center}
 
-\# 1.
-Introducción
+# 1. Introducción
 
 La elección de un país para vivir implica considerar múltiples factores que influyen en las condiciones y oportunidades de sus habitantes.
 Aspectos como la seguridad, la salud, la educación, el entorno ambiental, la situación económica y el costo de vida pueden tener distinta importancia dependiendo de las necesidades y preferencias de cada persona.
@@ -80,16 +75,15 @@ Sin embargo, estas clasificaciones no necesariamente reflejan las prioridades pa
 Por ejemplo, una persona puede estar dispuesta a asumir un mayor costo de vida a cambio de mejores condiciones de seguridad y salud, mientras que otra puede priorizar menores costos de vivienda y mayores oportunidades económicas.
 Esto evidencia la necesidad de contar con herramientas que permitan analizar los indicadores de manera conjunta y modificar su importancia relativa.
 
-El presente proyecto busca abordar este problema mediante el análisis de ocho indicadores: tasa de homicidios, contaminación del aire por partículas PM2.5, PIB per cápita, desempleo, esperanza de vida, años promedio de escolaridad, índice de costo de vida e índice de alquiler.
+El presente proyecto abordó este problema mediante el análisis de ocho indicadores: tasa de homicidios, contaminación del aire por partículas PM2.5, PIB per cápita, desempleo, esperanza de vida, años promedio de escolaridad, índice de costo de vida e índice de alquiler.
 Para ello, se integraron datos provenientes del Banco Mundial, Our World in Data, el Programa de las Naciones Unidas para el Desarrollo, IQAir y Numbeo, entre otras instituciones responsables de producir los indicadores originales.
 
-A partir de estos datos, se realizó un análisis exploratorio, se trataron los valores faltantes mediante KNN y se aplicó el método TOPSIS.
-Este último permitió integrar indicadores con diferentes unidades de medida y ponderaciones, lo cual resultó adecuado dada la naturaleza multidimensional de las condiciones de vida.
-Así, se evaluó cómo las preferencias individuales modificaron la clasificación.
+A partir de estos datos, se realizó un análisis exploratorio, se trataron los valores faltantes mediante KNN y se aplicó TOPSIS, método que permitió integrar indicadores con diferentes unidades de medida y ponderaciones.
+Finalmente, se desarrolló una aplicación interactiva en Shiny para explorar cómo las preferencias individuales modifican la clasificación de los países y territorios.
 
 # 2. Objetivo general
 
-Evaluar y clasificar las condiciones de vida de los países mediante el método TOPSIS multicriterio, a partir de ocho indicadores socioeconómicos, ambientales y de bienestar, comparando la variación del ranking ante distintos escenarios de ponderación.
+Construir una clasificación de países y territorios según sus condiciones de vida mediante el método TOPSIS, utilizando ocho indicadores, y cuantificar los cambios de posición ante diferentes escenarios de ponderación.
 
 # 3. Metodología
 
@@ -98,9 +92,9 @@ Evaluar y clasificar las condiciones de vida de los países mediante el método 
 Se integraron ocho indicadores de distintas fuentes internacionales, utilizando como referencia los países y territorios incluidos en la base ambiental de IQAir de 2024.
 Las bases se unieron mediante códigos geográficos comunes, conservando como NA los valores no disponibles.
 
-Para PM2.5 y esperanza de vida se utilizaron datos de 2024, mientras que para escolaridad se emplearon datos de 2023.
-En el caso del PIB per cápita y el desempleo, se seleccionó el dato disponible más reciente del periodo 2020-2024, y para homicidios, el último registro disponible.
-Las diferencias temporales entre indicadores constituyeron una limitación para su comparación.
+Para PM2.5, esperanza de vida, costo de vida y alquiler se utilizaron datos de 2024, mientras que para escolaridad se emplearon datos de 2023.
+Para el PIB per cápita y el desempleo se seleccionó el dato disponible más reciente del periodo 2020-2024, y para homicidios, el último registro disponible.
+Las diferencias temporales constituyeron una limitación para la comparación.
 
 ## 3.2 Análisis exploratorio de datos
 
@@ -111,21 +105,21 @@ Asimismo, se calcularon correlaciones entre indicadores para identificar asociac
 ## 3.3 Tratamiento de valores faltantes
 
 Se excluyeron los países con tres o más valores faltantes para conservar observaciones con información suficiente.
-Los valores ausentes restantes se estimaron mediante KNN, utilizando cinco vecinos y estandarizando previamente los indicadores mediante la función `scale()` de R.
+Los valores ausentes restantes se estimaron mediante KNN (Beretta & Santaniello, 2016), utilizando cinco vecinos y estandarizando previamente los indicadores mediante la función `scale()` de R.
 
 Para cada país con información faltante, se identificaron los vecinos que disponían del indicador por imputar y compartían al menos tres indicadores observados.
 La similitud se determinó mediante la distancia euclidiana ajustada:
 
-$$d_{ij}=\sqrt{\frac{1}{m_{if}}\sum_{k\in C_{ij}}(z_{ik}-z{jk})^2}$$
+$$d_{ij}=\sqrt{\frac{1}{m_{ij}}\sum_{k\in C_{ij}}(z_{ik}-z_{jk})^2}$$
 
 donde $C_{ij}$ representa los indicadores compartidos, $m_{ij}$ su cantidad y $z_{ik}$ el valor estandarizado.
 El dato faltante se sustituyó por la media de los cinco vecinos más cercanos, utilizando únicamente valores originales.
 Si no se encontraron cinco vecinos válidos, se conservó el NA.
 Finalmente, se comparó la cantidad de faltantes antes y después de la imputación.
 
-## 3.4. Aplicación del método TOPSIS
+## 3.4 Aplicación del método TOPSIS
 
-Se aplicó el método TOPSIS mediante el paquete `topsis` de R, considerando los países como alternativas y los ocho indicadores como criterios.
+Se aplicó el método TOPSIS (Madanchian & Taherdoost, 2023) mediante el paquete `topsis` de R (Yazdi, 2013), considerando los países como alternativas y los ocho indicadores como criterios.
 Se buscó maximizar el PIB per cápita, la esperanza de vida y la escolaridad, y minimizar los cinco indicadores restantes.
 
 Se normalizaron los indicadores mediante la norma euclidiana y se incorporaron las ponderaciones correspondientes.
@@ -137,7 +131,7 @@ $$C_i=\frac{D_i^-}{D_i^++D_i^-}$$
 donde $D_i^+$ y $D_i^-$ representan las distancias a las soluciones ideal positiva y negativa, respectivamente.
 Los países se ordenaron de mayor a menor puntaje, de manera que los valores más cercanos a uno representaron condiciones relativamente más favorables según las ponderaciones establecidas.
 
-## 3.5. Escenarios de ponderación 
+## 3.5 Escenarios de ponderación 
 
 Se establecieron cuatro escenarios de ponderación: equilibrado (12,5 % por indicador), económico (50 % para PIB per cápita y desempleo), bienestar (25 % para PM2.5, homicidios, esperanza de vida y escolaridad) y costos (50 % para costo de vida y alquiler).
 Los indicadores no considerados en cada escenario recibieron una ponderación de cero.
@@ -145,7 +139,7 @@ Los indicadores no considerados en cada escenario recibieron una ponderación de
 Se compararon las posiciones obtenidas en los cuatro escenarios para identificar la influencia de las preferencias sobre la clasificación.
 Además, se desarrolló una aplicación interactiva en Shiny que permitió personalizar las ponderaciones y visualizar la clasificación resultante.
 
-## 3.6. Herramientas de asistencia y reproducibilidad
+## 3.6 Herramientas de asistencia y reproducibilidad
 
 El procesamiento de datos y la generación de resultados se realizaron mediante R y Quarto, mientras que la aplicación interactiva se desarrolló en Shiny.
 Se utilizó GitHub para el control de versiones y ChatGPT (OpenAI, 2026) como herramienta de asistencia en la depuración del código, presentación de resultados y revisión de la redacción.
@@ -743,7 +737,7 @@ ggplot(datos.grafico,
   )
 ```
 
-*Nota.* Elaboración del grupo a partir de la base integrada y los resultados TOPSIS bajo escenarios de sensibilidad.
+*Nota.* Elaboración del grupo a partir de la base integrada y los resultados TOPSIS bajo escenarios de ponderación.
 
 \newpage
 
