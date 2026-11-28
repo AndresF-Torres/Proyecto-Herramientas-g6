@@ -95,67 +95,60 @@ Evaluar y clasificar las condiciones de vida de los países mediante el método 
 
 ## 3.1 Obtención y preparación de los datos
 
-Se utilizó la base de datos homogeneizada construida durante el segundo avance del proyecto, la cual integra ocho indicadores provenientes de distintas fuentes internacionales.
-Para garantizar un conjunto común de observaciones, se tomó como referencia la lista de países y territorios de la base ambiental de IQAir correspondiente a 2024, excluyendo entidades adicionales presentes en las demás fuentes.
+Se integraron ocho indicadores de distintas fuentes internacionales, utilizando como referencia los países y territorios incluidos en la base ambiental de IQAir de 2024.
+Las bases se unieron mediante códigos geográficos comunes, conservando como NA los valores no disponibles.
 
-Las bases fueron integradas mediante identificadores geográficos comunes, conservando los valores faltantes como NA cuando no existía información disponible.
-Se priorizaron las observaciones de 2024 y, en aquellos indicadores con cobertura insuficiente, se utilizaron datos históricos según su disponibilidad.
-Estas diferencias temporales se consideran una limitación del análisis.
+Para PM2.5 y esperanza de vida se utilizaron datos de 2024, mientras que para escolaridad se emplearon datos de 2023.
+En el caso del PIB per cápita y el desempleo, se seleccionó el dato disponible más reciente del periodo 2020-2024, y para homicidios, el último registro disponible.
+Las diferencias temporales entre indicadores constituyeron una limitación para su comparación.
 
 ## 3.2 Análisis exploratorio de datos
 
-Se realizó un análisis exploratorio de los ocho indicadores para examinar sus distribuciones, dispersión y posibles valores atípicos.
-Se utilizaron estadísticas descriptivas y visualizaciones, como histogramas, diagramas de caja y gráficos de dispersión, que permitieron identificar diferencias entre países y relaciones relevantes entre variables.
-
-Adicionalmente, se analizaron correlaciones entre los indicadores para identificar asociaciones y posibles redundancias.
-Estos resultados facilitaron la interpretación de las características de las variables y su discusión sobre cómo podrían influir en la construcción de una clasificación multicriterio.
-Las asociaciones encontradas se interpretaron sin atribuirles relaciones causales.
+Se analizaron los indicadores antes de la imputación mediante estadísticas descriptivas y representaciones gráficas.
+Se compararon la media y la mediana para identificar asimetrías y se utilizó el criterio de Tukey para examinar valores atípicos del PIB per cápita.
+Asimismo, se calcularon correlaciones entre indicadores para identificar asociaciones y posibles redundancias que pudieran influir en la clasificación multicriterio, sin atribuirles relaciones causales.
 
 ## 3.3 Tratamiento de valores faltantes
 
-Se omitieron los países que presentaron tres o más NA, debido a que se consideró que disponían de muy poca información para ser imputados de manera confiable.
-Para el tratamiento de los valores faltantes en los países que no fueron filtrados en la etapa previa, se implementó la técnica de imputación mediante los $K$ vecinos más cercanos (K-Nearest Neighbors Imputation, KNN), utilizando cinco vecinos ($K = 5$).
-Este método permitió estimar los datos ausentes a partir de observaciones con características similares, en lugar de recurrir a una imputación por media global.
+Se excluyeron los países con tres o más valores faltantes para conservar observaciones con información suficiente.
+Los valores ausentes restantes se estimaron mediante KNN, utilizando cinco vecinos y estandarizando previamente los indicadores mediante la función `scale()` de R.
 
-Para cada país e indicador faltante, se identificaron los cinco países estadísticamente más similares que disponían de un valor observado en dicho indicador.
-La similitud se determinó a partir de los restantes indicadores disponibles en ambos países, los cuales fueron previamente estandarizados mediante la función scale() de R, con el objetivo de evitar que las diferencias en las escalas de medida influyeran desproporcionadamente en las distancias.
+Para cada país con información faltante, se identificaron los vecinos que disponían del indicador por imputar y compartían al menos tres indicadores observados.
+La similitud se determinó mediante la distancia euclidiana ajustada:
 
-Asimismo, se calculó la distancia euclidiana ajustada por la cantidad de indicadores compartidos y se seleccionaron los cinco países con menor distancia.
-El valor faltante se sustituyó por la media aritmética de los valores observados del indicador en esos cinco vecinos.
+$$d_{ij}=\sqrt{\frac{1}{m_{if}}\sum_{k\in C_{ij}}(z_{ik}-z{jk})^2}$$
 
-El procedimiento se implementó mediante una función propia en R, la cual utilizó exclusivamente los valores originales como referencia para evitar que las imputaciones previas influyeran en las posteriores.
-En los casos donde no existieron cinco países comparables, el valor se mantuvo como NA.
-
-Finalmente, se comparó la cantidad de valores faltantes antes y después de la imputación para evaluar la efectividad del método.
-Se reconoce que los valores imputados constituyen estimaciones y que su precisión depende de la similitud global entre países, representando una limitación para el análisis multicriterio TOPSIS posterior.
+donde $C_{ij}$ representa los indicadores compartidos, $m_{ij}$ su cantidad y $z_{ik}$ el valor estandarizado.
+El dato faltante se sustituyó por la media de los cinco vecinos más cercanos, utilizando únicamente valores originales.
+Si no se encontraron cinco vecinos válidos, se conservó el NA.
+Finalmente, se comparó la cantidad de faltantes antes y después de la imputación.
 
 ## 3.4. Aplicación del método TOPSIS
 
-Para generar las clasificaciones se utilizó el método TOPSIS (Technique for Order Preference by Similarity to Ideal Solution), implementado mediante el paquete topsis en R (con la función topsis()).
-Este método permitió ordenar las alternativas según su cercanía a una solución ideal positiva y su distancia respecto a una solución ideal negativa.
+Se aplicó el método TOPSIS mediante el paquete `topsis` de R, considerando los países como alternativas y los ocho indicadores como criterios.
+Se buscó maximizar el PIB per cápita, la esperanza de vida y la escolaridad, y minimizar los cinco indicadores restantes.
 
-Los países constituyeron las alternativas, mientras que los ocho indicadores representaron los criterios de evaluación.
-Se estableció como deseable maximizar el PIB per cápita, la esperanza de vida y los años de escolaridad, y minimizar la tasa de homicidios, la contaminación por PM2.5, el desempleo, el índice de costo de vida y el índice de alquiler.
+Se normalizaron los indicadores mediante la norma euclidiana y se incorporaron las ponderaciones correspondientes.
+Posteriormente, se determinaron las soluciones ideal positiva y negativa y se calcularon las distancias de cada país respecto a ambas.
+La cercanía relativa se obtuvo mediante:
 
-El procedimiento normalizó los indicadores, incorporó los pesos asignados y calculó una puntuación de cercanía relativa para cada país.
-Las puntuaciones mayores representaron alternativas comparativamente más favorables bajo los criterios y ponderaciones utilizados en cada escenario.
+$$C_i=\frac{D_i^-}{D_i^++D_i^-}$$
 
-## 3.5. Escenarios de ponderación y sensibilidad
+donde $D_i^+$ y $D_i^-$ representan las distancias a las soluciones ideal positiva y negativa, respectivamente.
+Los países se ordenaron de mayor a menor puntaje, de manera que los valores más cercanos a uno representaron condiciones relativamente más favorables según las ponderaciones establecidas.
 
-Para evaluar la influencia de las preferencias individuales en las clasificaciones, se estructuraron y evaluaron cuatro escenarios de ponderación en TOPSIS: uno equilibrado ($12.5\%$ por indicador), uno económico ($50\%$ PIB per cápita, $50\%$ tasa de desempleo), uno de bienestar ($25\%$ PM2.5, tasa de homicidios, esperanza de vida y años de escolaridad) y uno de costos ($50\%$ índice de costo de vida, $50\%$ índice de alquiler).
+## 3.5. Escenarios de ponderación 
 
-Se compararon las posiciones obtenidas en los distintos escenarios para identificar los países con mayor estabilidad o volatilidad en el ranking.
-Adicionalmente, se ejecutó un análisis de sensibilidad mediante la variación sistemática en las combinaciones de pesos, evaluando la robustez de las clasificaciones ante modificaciones en la importancia relativa de las variables.
+Se establecieron cuatro escenarios de ponderación: equilibrado (12,5 % por indicador), económico (50 % para PIB per cápita y desempleo), bienestar (25 % para PM2.5, homicidios, esperanza de vida y escolaridad) y costos (50 % para costo de vida y alquiler).
+Los indicadores no considerados en cada escenario recibieron una ponderación de cero.
 
-Este procedimiento permitió determinar la magnitud del impacto de las preferencias sobre el ordenamiento final y sentó las bases para el desarrollo de la aplicación interactiva en Shiny, mediante la cual el usuario puede personalizar las ponderaciones de los indicadores.
+Se compararon las posiciones obtenidas en los cuatro escenarios para identificar la influencia de las preferencias sobre la clasificación.
+Además, se desarrolló una aplicación interactiva en Shiny que permitió personalizar las ponderaciones y visualizar la clasificación resultante.
 
 ## 3.6. Herramientas de asistencia y reproducibilidad
 
-Para el análisis de datos y la generación de gráficos y tablas se utilizó el lenguaje de programación R (versión 4.6.1) junto con Quarto.
-
-Con el fin de depurar errores en el código y aplicar adecuadamente el formato visual exigido por las normas de la American Psychological Association (APA 7) en los paquetes `ggplot2` y `kableExtra`, se empleó ChatGPT (OpenAI, 2026) como asistente técnico de programación.
-
-Las consultas realizadas a esta herramienta se limitaron al soporte en el diseño visual y la depuración del código en R.
+El procesamiento de datos y la generación de resultados se realizaron mediante R y Quarto, mientras que la aplicación interactiva se desarrolló en Shiny.
+Se utilizó GitHub para el control de versiones y ChatGPT (OpenAI, 2026) como herramienta de asistencia en la depuración del código, presentación de resultados y revisión de la redacción.
 
 # 4. Resultados
 
