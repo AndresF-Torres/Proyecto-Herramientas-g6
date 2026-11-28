@@ -73,7 +73,7 @@ Introducción
 
 La elección de un país para vivir implica considerar múltiples factores que influyen en las condiciones y oportunidades de sus habitantes.
 Aspectos como la seguridad, la salud, la educación, el entorno ambiental, la situación económica y el costo de vida pueden tener distinta importancia dependiendo de las necesidades y preferencias de cada persona.
-Por ello, determinar cuál es el mejor país para vivir no constituye una decisión universal, sino un problema en el que deben evaluarse simultáneamente diferentes criterios.
+Por ello, identificar cuáles países presentan condiciones de vida más favorables depende de los criterios considerados y de la importancia que se le asigne a cada uno de ellos.
 
 Las comparaciones internacionales suelen presentar clasificaciones generales basadas en indicadores de desarrollo o calidad de vida.
 Sin embargo, estas clasificaciones no necesariamente reflejan las prioridades particulares de quienes las consultan.
@@ -83,9 +83,9 @@ Esto evidencia la necesidad de contar con herramientas que permitan analizar los
 El presente proyecto busca abordar este problema mediante el análisis de ocho indicadores: tasa de homicidios, contaminación del aire por partículas PM2.5, PIB per cápita, desempleo, esperanza de vida, años promedio de escolaridad, índice de costo de vida e índice de alquiler.
 Para ello, se integraron datos provenientes del Banco Mundial, Our World in Data, el Programa de las Naciones Unidas para el Desarrollo, IQAir y Numbeo, entre otras instituciones responsables de producir los indicadores originales.
 
-A partir de esta información, se realizó un análisis exploratorio para identificar patrones, relaciones y posibles limitaciones de los datos.
-Posteriormente, se aplicó una metodología de imputación para tratar los valores faltantes y el método multicriterio TOPSIS para generar clasificaciones bajo diferentes escenarios de ponderación.
-Esto permitió estudiar cómo cambian las posiciones de los países cuando se modifican las preferencias individuales y establecer las bases para una futura aplicación interactiva desarrollada con Shiny.
+A partir de estos datos, se realizó un análisis exploratorio, se trataron los valores faltantes mediante KNN y se aplicó el método TOPSIS.
+Este último permitió integrar indicadores con diferentes unidades de medida y ponderaciones, lo cual resultó adecuado dada la naturaleza multidimensional de las condiciones de vida.
+Así, se evaluó cómo las preferencias individuales modificaron la clasificación.
 
 # 2. Objetivo general
 
