@@ -129,9 +129,11 @@ $$C_i=\frac{D_i^-}{D_i^++D_i^-}$$
 donde $D_i^+$ y $D_i^-$ representan las distancias a las soluciones ideal positiva y negativa, respectivamente.
 Los países se ordenaron de mayor a menor puntaje, de manera que los valores más cercanos a uno representaron condiciones relativamente más favorables según las ponderaciones establecidas.
 
-## 3.5 Escenarios de ponderación 
+## 3.5 Escenarios de ponderación
 
-Se establecieron cuatro escenarios de ponderación: equilibrado (12,5 % por indicador), económico (50 % para PIB per cápita y desempleo), bienestar (25 % para PM2.5, homicidios, esperanza de vida y escolaridad) y costos (50 % para costo de vida y alquiler). Los indicadores no considerados en cada escenario recibieron una ponderación de cero. Las ponderaciones se establecieron con fines ilustrativos para representar distintas preferencias, sin pretender que constituyeran una distribución óptima o universal de la importancia de los indicadores.
+Se establecieron cuatro escenarios de ponderación: equilibrado (12,5 % por indicador), económico (50 % para PIB per cápita y desempleo), bienestar (25 % para PM2.5, homicidios, esperanza de vida y escolaridad) y costos (50 % para costo de vida y alquiler).
+Los indicadores no considerados en cada escenario recibieron una ponderación de cero.
+Las ponderaciones se establecieron con fines ilustrativos para representar distintas preferencias, sin pretender que constituyeran una distribución óptima o universal de la importancia de los indicadores.
 
 Se compararon las posiciones obtenidas en los cuatro escenarios para identificar la influencia de las preferencias sobre la clasificación.
 Además, se desarrolló una aplicación interactiva en Shiny que permitió personalizar las ponderaciones y visualizar la clasificación resultante.
@@ -271,7 +273,8 @@ La Tabla 1 detalla la distribución de estos faltantes.
 Cabe destacar que la elevada cobertura observada expresó disponibilidad de datos, pero no garantizó precisión, actualidad, comparabilidad temporal perfecta ni ausencia de errores en las fuentes primarias.
 Asimismo, esta cobertura estuvo condicionada por la exclusión previa de las entidades con menor información disponible.
 
-Mediante la imputación KNN se estimaron los 20 valores faltantes de la muestra retenida, obteniendo una base de 123 países y territorios sin datos ausentes. No obstante, estos valores correspondieron a estimaciones y no a observaciones originales, lo que constituyó una limitación para la interpretación de los resultados.
+Mediante la imputación KNN se estimaron los 20 valores faltantes de la muestra retenida, obteniendo una base de 123 países y territorios sin datos ausentes.
+No obstante, estos valores correspondieron a estimaciones y no a observaciones originales, lo que constituyó una limitación para la interpretación de los resultados.
 
 ```{r}
 #| echo: false
@@ -537,8 +540,9 @@ ranking.equilibrado <- calcular.ranking.topsis(
 
 ```
 
-Como punto de referencia, se aplicó el método TOPSIS asignando un peso del $12,5\%$ a cada uno de los ocho indicadores.
-Este escenario constituyó una línea base en la que se asignó la misma importancia nominal a cada indicador, aunque ello no implicó que todos tuvieran la misma influencia efectiva sobre la clasificación, y constituyó la línea base para comparar posteriormente las variaciones producidas por las distintas preferencias individuales.
+Como punto de referencia, se aplicó el método TOPSIS asignando un peso del $12,5$% a cada uno de los ocho indicadores.
+Este escenario constituyó una línea base para comparar las variaciones producidas por las distintas preferencias individuales.
+Aunque se asignó la misma importancia nominal a cada indicador, ello no implicó que todos tuvieran la misma influencia efectiva sobre la clasificación.
 
 Los diez países con mejor desempeño relativo bajo este enfoque de pesos idénticos se detallan en la Tabla 3.
 
@@ -581,7 +585,10 @@ ranking.equilibrado |>
   )
 ```
 
-Luxemburgo, Noruega e Irlanda ocuparon las primeras posiciones, con puntuaciones de 0,7878, 0,7829 y 0,7695, respectivamente. Se observó un predominio europeo, con nueve de las diez primeras posiciones. Sin embargo, la cercanía entre algunas puntuaciones, como las de Luxemburgo y Noruega, evidenció que pequeñas diferencias en el puntaje pudieron traducirse en cambios de posición. Por ello, el ordenamiento no debió interpretarse como una diferencia necesariamente sustancial en las condiciones de vida.
+Luxemburgo, Noruega e Irlanda ocuparon las primeras posiciones, con puntuaciones de 0,7878, 0,7829 y 0,7695, respectivamente.
+Se observó un predominio europeo, con nueve de las diez primeras posiciones.
+Sin embargo, la cercanía entre algunas puntuaciones, como las de Luxemburgo y Noruega, evidenció que pequeñas diferencias en el puntaje pudieron traducirse en cambios de posición.
+Por ello, el ordenamiento no debió interpretarse como una diferencia necesariamente sustancial en las condiciones de vida.
 
 Es importante señalar que esta clasificación reflejó el desempeño relativo de los países según los ocho indicadores seleccionados y sus ponderaciones, por lo que no representó una valoración absoluta de sus condiciones de vida.
 En los siguientes apartados se analizó cómo cambió este ordenamiento al modificar la importancia asignada a cada dimensión.
@@ -593,17 +600,18 @@ Los liderazgos cambiaron: Luxemburgo encabezó el equilibrio, Islandia en bienes
 
 Para la figura 2 se seleccionaron países y territorios que destacaron en los diferentes escenarios o presentaron contrastes relevantes entre sus posiciones, con el propósito de ilustrar el efecto de las ponderaciones.
 
-La Figura 2 mostró cambios importantes entre los escenarios. Bermudas ascendió 100 posiciones al priorizar la dimensión económica, mientras que descendió al último lugar en el escenario de costos. Su PIB per cápita se encontró entre los valores atípicos superiores identificados en el AED, lo que evidenció la relevancia de los valores extremos en la interpretación de TOPSIS. Asimismo, Suiza pasó del cuarto puesto en economía al 120.º en costos.
+La Figura 2 mostró cambios importantes entre los escenarios.
+Bermudas ascendió 100 posiciones al priorizar la dimensión económica, mientras que descendió al último lugar en el escenario de costos.
+Su PIB per cápita se encontró entre los valores atípicos superiores identificados en el AED, lo que evidenció la relevancia de los valores extremos en la interpretación de TOPSIS. Aunque el PIB per cápita y el desempleo recibieron la misma ponderación en el escenario económico, esto no garantizó que ambos tuvieran la misma influencia efectiva sobre la clasificación, debido a las diferencias en sus distribuciones y distancias respecto a las soluciones ideales. Asimismo, Suiza pasó del cuarto puesto en economía al 120.º en costos.
 
-Por su parte, Pakistán ascendió 114 posiciones respecto al escenario equilibrado al considerar únicamente el costo de vida y el alquiler. Sin embargo, ocupar el primer lugar en costos no implicó mejores condiciones de vida generales ni mayor asequibilidad, puesto que se excluyeron indicadores de seguridad, salud, educación e ingresos.
-
-Estos resultados evidenciaron que la clasificación dependió de las preferencias establecidas, por lo que debió interpretarse como una herramienta de apoyo a la decisión y no como una recomendación universal.
+Por su parte, Pakistán ascendió 114 posiciones respecto al escenario equilibrado al considerar únicamente el costo de vida y el alquiler.
+Sin embargo, ocupar el primer lugar en costos no implicó mejores condiciones de vida generales ni mayor asequibilidad, puesto que se excluyeron indicadores de seguridad, salud, educación e ingresos.
 
 Los resultados evidenciaron que la clasificación dependió de las preferencias establecidas, por lo que debió interpretarse como una herramienta de apoyo a la decisión y no como una recomendación universal.
 
-En conjunto, la aplicación de TOPSIS permitió construir una clasificación de 123 países y territorios y cuantificar las variaciones de posición ante distintas preferencias. Los cambios observados evidenciaron que las condiciones de vida no pudieron resumirse mediante una clasificación independiente de los criterios seleccionados. Asimismo, la presencia de indicadores correlacionados, valores extremos, datos imputados y diferencias temporales limitó el alcance de los resultados, por lo que estos debieron interpretarse como comparaciones relativas bajo los escenarios establecidos.
-
-
+En conjunto, la aplicación de TOPSIS permitió construir una clasificación de 123 países y territorios y cuantificar las variaciones de posición ante distintas preferencias.
+Los cambios observados evidenciaron que las condiciones de vida no pudieron resumirse mediante una clasificación independiente de los criterios seleccionados.
+Asimismo, la presencia de indicadores correlacionados, valores extremos, datos imputados y diferencias temporales limitó el alcance de los resultados, por lo que estos debieron interpretarse como comparaciones relativas bajo los escenarios establecidos.
 
 ```{r}
 # Direcciones de los indicadores
@@ -759,6 +767,7 @@ ggplot(datos.grafico,
 
 # Bibliografía
 
+
 Beretta, L., & Santaniello, A.
 (2016).
 Nearest neighbor imputation algorithms: A critical evaluation.
@@ -771,16 +780,16 @@ IQAir.
 IQAir.
 https://www.iqair.com/newsroom/waqr-2024-pr
 
-Numbeo.
-(2024).
-Cost of Living Index by Country 2024 \[Conjunto de datos\].
-https://www.numbeo.com/cost-of-living/rankings_by_country.jsp?t
-itle=2024
-
 Madanchian, M., & Taherdoost, H.
 (2023).
 A comprehensive guide to the TOPSIS method for multi-criteria decision making.
 Sustainable Social Development, 1(1), Article 2220.
+https://doi.org/10.54517/ssd.v1i1.2220
+
+Numbeo.
+(2024).
+Cost of Living Index by Country 2024 \[Conjunto de datos\].
+https://www.numbeo.com/cost-of-living/rankings_by_country.jsp?title=2024
 
 OpenAI.
 (2026).
@@ -829,7 +838,10 @@ Yazdi, M.
 (2013).
 topsis: TOPSIS method for multiple-criteria decision making (MCDM) (Versión 1.0) \[Paquete de R\].
 Comprehensive R Archive Network (CRAN).
-https://CRAN.R-project.org/package=topsis \newpage
+https://CRAN.R-project.org/package=topsis
+
+
+\newpage
 
 # Anexos
 
@@ -859,9 +871,6 @@ ggplot(datos.pib.costos,
     y = "Índice de costo de vida"
   ) +
   theme_classic(base_size = 12) 
-
-sum(is.na(df.final))
-sum(is.na(df.imputada))
 ```
 
 *Nota.* Relación entre el ingreso por habitante y el nivel de precios para el conjunto de países analizados.
