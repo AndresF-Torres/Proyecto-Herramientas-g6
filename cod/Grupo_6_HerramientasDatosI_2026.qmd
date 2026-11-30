@@ -429,6 +429,7 @@ Por ello, se informó el número de pares disponibles y no se asumió que todas 
 ```{r}
 #| label: tbl-correlaciones
 #| tbl-cap: "Asociaciones de Spearman seleccionadas"
+#| tbl-pos: "H"
 #| echo: false
 
 correlaciones.aed |>
